@@ -1,0 +1,592 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Cửa Hàng Sách";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Lato:wght@300;400;700&display=swap');
+
+    /* ── NAVBAR ── */
+    .site-navbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 2rem;
+        background: #FDF8F2;
+        border-bottom: 1px solid #E8D9C0;
+        font-family: 'Lato', sans-serif;
+    }
+
+    .navbar-brand {
+        font-family: 'Playfair Display', serif;
+        font-size: 20px;
+        font-weight: 600;
+        color: #3B2A1A;
+        text-decoration: none;
+    }
+
+    .navbar-brand span { color: #C9973A; }
+
+    .navbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-nav {
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-family: 'Lato', sans-serif;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.18s, color 0.18s, transform 0.1s;
+        border: 1.5px solid #C9973A;
+        letter-spacing: 0.3px;
+    }
+
+    .btn-nav:active { transform: scale(0.97); }
+
+    .btn-nav-outline {
+        background: transparent;
+        color: #C9973A;
+    }
+
+    .btn-nav-outline:hover {
+        background: rgba(201,151,58,0.08);
+    }
+
+    .btn-nav-fill {
+        background: #C9973A;
+        color: #FDF8F2;
+    }
+
+    .btn-nav-fill:hover {
+        background: #B3822E;
+    }
+
+    /* ── MODAL OVERLAY ── */
+    .auth-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(42,28,14,0.55);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        backdrop-filter: blur(3px);
+        animation: fadeOverlay 0.22s ease;
+    }
+
+    .auth-overlay.active { display: flex; }
+
+    @@keyframes fadeOverlay {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+    }
+
+    /* ── MODAL BOX ── */
+    .auth-modal {
+        background: #FDF8F2;
+        border-radius: 18px;
+        border: 1px solid #E8D9C0;
+        overflow: hidden;
+        width: 100%;
+        max-width: 760px;
+        box-shadow: 0 20px 60px rgba(42,28,14,0.22);
+        animation: slideUp 0.25s ease;
+        position: relative;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* close button */
+    .modal-close {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #9B8A72;
+        font-size: 22px;
+        line-height: 1;
+        transition: color 0.15s;
+        z-index: 10;
+        font-family: 'Lato', sans-serif;
+    }
+
+    .modal-close:hover { color: #3B2A1A; }
+
+    /* ── TAB SWITCHER ── */
+    .auth-tabs {
+        display: flex;
+        border-bottom: 1px solid #E8D9C0;
+    }
+
+    .auth-tab {
+        flex: 1;
+        padding: 1rem;
+        background: none;
+        border: none;
+        font-family: 'Playfair Display', serif;
+        font-size: 15px;
+        font-weight: 600;
+        color: #9B8A72;
+        cursor: pointer;
+        transition: color 0.18s, background 0.18s;
+        letter-spacing: 0.3px;
+    }
+
+    .auth-tab:hover { color: #C9973A; }
+
+    .auth-tab.active {
+        color: #3B2A1A;
+        border-bottom: 2.5px solid #C9973A;
+        background: rgba(201,151,58,0.04);
+        margin-bottom: -1px;
+    }
+
+    /* ── FORM PANELS ── */
+    .auth-body {
+        padding: 2rem 2.4rem 2.2rem;
+    }
+
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+
+    /* two-column layout for register */
+    .panel-dangky-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 20px;
+    }
+
+    .panel-dangky-grid .field-full {
+        grid-column: 1 / -1;
+    }
+
+    /* ── PANEL HEADING ── */
+    .panel-eyebrow {
+        font-size: 10px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #C9973A;
+        font-weight: 700;
+        font-family: 'Lato', sans-serif;
+        margin-bottom: 4px;
+    }
+
+    .panel-heading {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        font-weight: 600;
+        color: #3B2A1A;
+        margin-bottom: 1.4rem;
+    }
+
+    /* deco rule */
+    .auth-deco {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1.4rem;
+    }
+
+    .auth-deco-line {
+        flex: 1;
+        height: 1px;
+        background: #E8D9C0;
+    }
+
+    /* ── FORM FIELDS ── */
+    .auth-field {
+        position: relative;
+        margin-bottom: 12px;
+    }
+
+    .auth-field label {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #9B8A72;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+        font-family: 'Lato', sans-serif;
+    }
+
+    .auth-field input {
+        width: 100%;
+        padding: 10px 12px 10px 38px;
+        border: 1px solid #DDD0B8;
+        border-radius: 8px;
+        background: #FFFDF9;
+        font-family: 'Lato', sans-serif;
+        font-size: 14px;
+        color: #3B2A1A;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .auth-field input::placeholder {
+        color: #C4B49A;
+        font-size: 13px;
+    }
+
+    .auth-field input:focus {
+        border-color: #C9973A;
+        box-shadow: 0 0 0 3px rgba(201,151,58,0.13);
+    }
+
+    .auth-field .ico {
+        position: absolute;
+        left: 11px;
+        bottom: 10px;
+        width: 15px;
+        height: 15px;
+        opacity: 0.38;
+        stroke: #3B2A1A;
+        pointer-events: none;
+    }
+
+    /* ── SUBMIT ── */
+    .auth-submit {
+        width: 100%;
+        margin-top: 10px;
+        padding: 12px;
+        background: #C9973A;
+        color: #FDF8F2;
+        border: none;
+        border-radius: 9px;
+        font-family: 'Playfair Display', serif;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+        letter-spacing: 0.3px;
+    }
+
+    .auth-submit:hover  { background: #B3822E; }
+    .auth-submit:active { transform: scale(0.98); }
+
+    /* ── FOOTER NOTE ── */
+    .auth-note {
+        font-size: 12.5px;
+        color: #9B8A72;
+        text-align: center;
+        margin-top: 14px;
+        font-family: 'Lato', sans-serif;
+    }
+
+    .auth-note button {
+        background: none;
+        border: none;
+        color: #C9973A;
+        font-weight: 700;
+        font-family: 'Lato', sans-serif;
+        font-size: 12.5px;
+        cursor: pointer;
+        padding: 0;
+        text-decoration: underline;
+    }
+
+    /* ── RESPONSIVE ── */
+    @@media (max-width: 560px) {
+        .panel-dangky-grid { grid-template-columns: 1fr; }
+        .auth-body { padding: 1.5rem 1.2rem; }
+        .site-navbar { padding: 0.75rem 1rem; }
+    }
+</style>
+
+<!-- ══════════════════════════════════════════
+     NAVBAR
+     ══════════════════════════════════════════ -->
+<nav class="site-navbar">
+    <a href="/" class="navbar-brand">Cửa Hàng <span>Sách</span></a>
+    <div class="navbar-actions">
+        <button class="btn-nav btn-nav-outline" onclick="openAuth('dangnhap')">Đăng Nhập</button>
+        <button class="btn-nav btn-nav-fill" onclick="openAuth('dangky')">Đăng Ký</button>
+    </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     AUTH MODAL
+     ══════════════════════════════════════════ -->
+<div class="auth-overlay" id="authOverlay" onclick="overlayClick(event)">
+    <div class="auth-modal" role="dialog" aria-modal="true" aria-label="Đăng nhập / Đăng ký">
+
+        <button class="modal-close" onclick="closeAuth()" aria-label="Đóng">&times;</button>
+
+        <!-- TABS -->
+        <div class="auth-tabs">
+            <button class="auth-tab" id="tab-dangnhap" onclick="switchTab('dangnhap')">Đăng Nhập</button>
+            <button class="auth-tab" id="tab-dangky" onclick="switchTab('dangky')">Đăng Ký</button>
+        </div>
+        <form>
+        <div class="auth-body">
+
+            <!-- ── PANEL: ĐĂNG NHẬP ── -->
+            <div class="auth-panel" id="panel-dangnhap">
+                <p class="panel-eyebrow">Chào Mừng Trở Lại</p>
+                <h2 class="panel-heading">Đăng Nhập</h2>
+
+                <div class="auth-deco">
+                    <div class="auth-deco-line"></div>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9973A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    </svg>
+                    <div class="auth-deco-line"></div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="username">Tài Khoản</label>
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <input id="username" type="text" placeholder="Nhập tài khoản" />
+                </div>
+
+                <div class="auth-field">
+                    <label for="matkhau">Mật Khẩu</label>
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <input id="matkhau" type="password" placeholder="Nhập mật khẩu" />
+                </div>
+
+                <button type="button" class="auth-submit" onclick="DangNhap()">Đăng Nhập</button>
+
+                <p class="auth-note">
+                    Chưa có tài khoản?
+                    <button onclick="switchTab('dangky')">Đăng ký ngay</button>
+                </p>
+            </div>
+            </form>
+            <form>
+            <!-- ── PANEL: ĐĂNG KÝ ── -->
+            <div class="auth-panel" id="panel-dangky">
+                <p class="panel-eyebrow">Thành Viên Mới</p>
+                <h2 class="panel-heading">Đăng Ký</h2>
+
+                <div class="auth-deco">
+                    <div class="auth-deco-line"></div>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9973A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    </svg>
+                    <div class="auth-deco-line"></div>
+                </div>
+
+                <div class="panel-dangky-grid">
+                    <div class="auth-field">
+                        <label for="username-dangky">Tài Khoản</label>
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        <input id="username-dangky" type="text" placeholder="Nhập tài khoản" />
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="username-hoten">Họ Tên</label>
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        <input id="username-hoten" type="text" placeholder="Nhập họ tên" />
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="matkhau-dangky">Mật Khẩu</label>
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        <input id="matkhau-dangky" type="password" placeholder="Nhập mật khẩu" />
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="sdt-dangky">Số Điện Thoại</label>
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.59 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6 6l1.9-1.9a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 15.5" />
+                        </svg>
+                        <input id="sdt-dangky" type="tel" placeholder="Nhập số điện thoại" />
+                    </div>
+
+                    <div class="auth-field field-full">
+                        <label for="email-dangky">Email</label>
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                            <polyline points="22,6 12,13 2,6" />
+                        </svg>
+                        <input id="email-dangky" type="email" placeholder="Nhập email" />
+                    </div>
+                </div>
+
+                <button type="button" class="auth-submit" onclick="DangKy()">Đăng Ký Ngay</button>
+
+                <p class="auth-note">
+                    Đã có tài khoản?
+                    <button onclick="switchTab('dangnhap')">Đăng nhập ngay</button>
+                </p>
+            </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCRIPTS
+     ══════════════════════════════════════════ -->
+<script>
+    function openAuth(tab) {
+        document.getElementById('authOverlay').classList.add('active');
+        switchTab(tab || 'dangnhap');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeAuth() {
+        document.getElementById('authOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function overlayClick(e) {
+        if (e.target === document.getElementById('authOverlay')) closeAuth();
+    }
+
+    function switchTab(name) {
+        ['dangnhap', 'dangky'].forEach(function(t) {
+            document.getElementById('tab-' + t).classList.toggle('active', t === name);
+            document.getElementById('panel-' + t).classList.toggle('active', t === name);
+        });
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeAuth();
+    });
+
+    function DangNhap() {
+        var user = document.getElementById('username').value.trim();
+        var pass = document.getElementById('matkhau').value.trim();
+        if (!user || !pass) { alert('Vui lòng nhập tài khoản và mật khẩu.'); return; }
+        // TODO: gọi API đăng nhập
+        console.log('Đăng nhập:', { user: user, pass: pass });
+    }
+
+    function DangKy() {
+        var user  = document.getElementById('username-dangky').value.trim();
+        var hoten = document.getElementById('username-hoten').value.trim();
+        var pass  = document.getElementById('matkhau-dangky').value.trim();
+        var sdt   = document.getElementById('sdt-dangky').value.trim();
+        var email = document.getElementById('email-dangky').value.trim();
+        if (!user || !hoten || !pass || !sdt || !email) { alert('Vui lòng điền đầy đủ thông tin.'); return; }
+        // TODO: gọi API đăng ký
+        console.log('Đăng ký:', { user: user, hoten: hoten, pass: pass, sdt: sdt, email: email });
+    }
+</script>
+
+<!-- ── HERO SEARCH BAR ── -->
+<div class="bookstore-hero">
+    <p class="hero-label">Khám Phá • Đọc • Cảm Nhận</p>
+    <h1 class="hero-title">Cửa Hàng <span>Sách</span></h1>
+    <form method="get" class="search-form-wrap">
+        <input type="text"
+               name="searchString"
+               class="form-input-text"
+               placeholder="Tìm kiếm tên sách..."
+               value="@Model.CurrentFilter" />
+        <select name="maTG" class="form-select-author" onchange="this.form.submit()">
+            <option value="">— Tất cả tác giả —</option>
+            @foreach (var tg in Model.TacGias)
+            {
+                <option value="@tg.MaTG">@tg.TenTG</option>
+            }
+        </select>
+        <button type="submit" class="btn-search">Tìm kiếm</button>
+    </form>
+</div>
+
+<!-- ── STORE BODY ── -->
+<div class="store-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="store-sidebar">
+        <div class="sidebar-section">
+            <p class="sidebar-heading">Chủ Đề</p>
+            @foreach (var cd in Model.ChuDes)
+            {
+                <a asp-route-maCD="@cd.MaCD" class="sidebar-link">@cd.TenChuDe</a>
+            }
+        </div>
+        <div class="sidebar-section">
+            <p class="sidebar-heading">Nhà Xuất Bản</p>
+            @foreach (var nxb in Model.NhaXuatBans)
+            {
+                <a asp-route-maNXB="@nxb.MaNXB" class="sidebar-link">@nxb.TenNXB</a>
+            }
+        </div>
+    </aside>
+
+    <!-- BOOK GRID -->
+    <main class="store-content">
+        <div class="content-header">
+            <h2>Danh Sách Sách</h2>
+            <span class="book-count">@Model.Sachs.Count() đầu sách</span>
+        </div>
+
+        @if (!Model.Sachs.Any())
+        {
+            <div class="empty-state">
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#C9973A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+                <p>Không tìm thấy sách phù hợp</p>
+            </div>
+        }
+        else
+        {
+            <div class="book-grid">
+                @foreach (var item in Model.Sachs)
+                {
+                    <div class="book-card">
+                        <a asp-page="./Details" asp-route-id="@item.MaSach" class="book-cover-wrap">
+                            <img src="/images/@item.AnhBia" alt="@item.TenSach" />
+                            <div class="book-cover-overlay">
+                                <span class="quick-view-btn">Xem Chi Tiết</span>
+                            </div>
+                        </a>
+                        <div class="book-info">
+                            <a asp-page="./Details" asp-route-id="@item.MaSach" class="book-title">@item.TenSach</a>
+                            <div class="book-bottom">
+                                <div class="book-price">
+                                    @string.Format("{0:0,0}", item.GiaBan)
+                                    <span class="price-unit">VNĐ</span>
+                                </div>
+                                <button class="add-cart-btn" title="Thêm vào giỏ">
+                                    <svg viewBox="0 0 24 24">
+                                        <circle cx="9" cy="21" r="1" />
+                                        <circle cx="20" cy="21" r="1" />
+                                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </main>
+</div>

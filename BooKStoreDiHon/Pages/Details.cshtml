@@ -1,0 +1,24 @@
+﻿@page "{id:int}"
+@model BooKStoreDiHon.Pages.DetailsModel
+@{
+}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-5">
+            <img src="/images/@Model.Sach.AnhBia" class="img-fluid rounded shadow" alt="@Model.Sach.TenSach">
+        </div>
+        <div class="col-md-7">
+            <h2 class="display-5">@Model.Sach.TenSach</h2>
+            <hr>
+            <p class="h4 text-danger">Giá bán: @string.Format("{0:0,0}", Model.Sach.GiaBan) VNĐ</p>
+            <p><strong>Chủ đề:</strong> @Model.Sach.ChuDe.TenChuDe</p>
+            <p><strong>Nhà xuất bản:</strong> @Model.Sach.NhaXuatBan.TenNXB</p>
+            <p><strong>Số lượng tồn:</strong> @Model.Sach.SoLuongTon</p>
+            <div class="mt-4">
+                <h5>Mô tả:</h5>
+                <p class="text-justify">@Model.Sach.MoTa</p>
+            </div>
+            <a asp-page="./Index" class="btn btn-secondary mt-3">Quay lại trang chủ</a>
+        </div>
+    </div>
+</div>
